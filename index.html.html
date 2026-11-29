@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EduTrack - Student Dashboard</title>
+
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: whitesmoke;
+            color: #252b45;
+        }
+
+        .login-screen {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: linear-gradient(
+                135deg, #25234a, #514b91
+            );
+        }
+
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 36px;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px #0003;
+        }
+
+        .login-card h2 {
+            color: #514b91;
+            margin-bottom: 12px;
+        }
+
+        .login-card h1 {
+            color: #25234a;
+            margin-bottom: 12px;
+        }
+
+        .login-card p {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .login-card label {
+            display: block;
+            font-weight: bold;
+            margin: 16px 0 8px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .login-card input:focus {
+            outline: 2px solid #7669db;
+        }
+
+        .login-card button {
+            width: 100%;
+            margin: 22px 0 14px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #514b91;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .login-card button:hover {
+            background: #25234a;
+        }
+
+        .login-card .hint {
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard:target {
+            display: flex;
+        }
+
+        .dashboard:target ~ .login-screen {
+            display: none;
+        }
+
+        body:has(.dashboard :target) .dashboard {
+            display: flex;
+        }
+
+        body:has(.dashboard :target) .login-screen {
+            display: none;
+        }
+
+        .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: #25234a;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            color: #a99cff;
+            margin-bottom: 40px;
+        }
+
+        .sidebar h4 {
+            color: darkgrey;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 14px;
+            margin-bottom: 10px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: navy;
+        }
+
+        .sidebar .logout {
+            background: #514b91;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        .sidebar .logout:hover {
+            background: #b91c1c;
+        }
+
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            color: #25234a;
+        }
+
+        .header p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .date {
+            background: white;
+            padding: 13px 18px;
+            border-radius: 8px;
+        }
+
+        .welcome {
+            background: #0F766E;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #777;
+            margin-bottom: 14px;
+        }
+
+        .stat-card h2 {
+            font-size: 28px;
+            color: #514b91;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            transition: 0.3s;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 22px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+            color: #25234a;
+        }
+
+        .course {
+            margin-bottom: 22px;
+        }
+
+        .course-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .course-info span:last-child {
+            color: black;
+            font-weight: bold;
+        }
+
+        .progress {
+            height: 9px;
+            background: #eceaf8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            background: #7669db;
+            border-radius: 10px;
+        }
+
+        .python-bar {
+            width: 89%;
+        }
+
+        .html-bar {
+            width: 85%;
+        }
+
+        .math-bar {
+            width: 99%;
+        }
+
+        .design-bar {
+            width: 90%;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eeeeee;
+            gap: 10px;
+        }
+
+        .schedule-item strong {
+            color: black;
+        }
+
+        .schedule-item p {
+            color: black;
+            margin-top: 5px;
+        }
+
+        .assignment {
+            background: #f7f6ff;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #7669db;
+        }
+
+        .assignment h3 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .assignment p {
+            color: black;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+
+        @media (max-width: 1000px) {
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .login-card {
+                padding: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="dashboard" id="student-dashboard">
+
+
+        <aside class="sidebar">
+
+            <h2 class="logo">EduTrack.</h2>
+
+            <h4>MAIN MENU</h4>
+
+            <a href="#home" class="active">
+                🏠 Dashboard
+            </a>
+
+            <a href="#courses">
+                📚 My Courses
+            </a>
+
+            <a href="#progress">
+                📊 My Progress
+            </a>
+
+            <a href="#schedule">
+                📅 Schedule
+            </a>
+
+            <a href="#assignments">
+                📝 Assignments
+            </a>
+
+            <a href="#footer">
+                ⚙️ Settings
+            </a>
+
+            <a href="#login-screen" class="logout">
+                Log out
+            </a>
+
+        </aside>
+
+        <main class="main" id="home">
+
+            <div class="header">
+
+                <div>
+
+                    <h1>Dashboard</h1>
+
+                    <p>
+                        Track your learning and academic
+                        progress.
+                    </p>
+
+                </div>
+
+                <div class="date">
+                    📅 Academic Year 2026-27
+                </div>
+
+            </div>
+
+            <section class="welcome">
+
+                <h2>Hello, Student! 👋</h2>
+
+                <p>
+                    Welcome back to EduTrack.
+                    Keep learning, stay focused and
+                    achieve your goals!
+                </p>
+
+            </section>
+
+            <section class="stats">
+
+                <div class="stat-card">
+
+                    <p>📚 Total Courses</p>
+
+                    <h2>06</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>📊 Attendance</p>
+
+                    <h2>88%</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>📝 Assignments</p>
+
+                    <h2>04</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>🏆 Completed Tasks</p>
+
+                    <h2>12</h2>
+
+                </div>
+
+            </section>
+
+            <section class="content">
+
+                <div>
+
+                    <div class="panel" id="courses">
+
+                        <h2 id="progress">
+                            My Learning Progress
+                        </h2>
+
+                        <div class="course">
+
+                            <div class="course-info">
+
+                                <span>
+                                    Python Programming
+                                </span>
+
+                                <span>89%</span>
+
+                            </div>
+
+                            <div class="progress">
+
+                                <div class="bar python-bar">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="course">
+
+                            <div class="course-info">
+
+                                <span>HTML &amp; CSS</span>
+
+                                <span>85%</span>
+
+                            </div>
+
+                            <div class="progress">
+
+                                <div class="bar html-bar">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="course">
+
+                            <div class="course-info">
+
+                                <span>Mathematics</span>
+
+                                <span>99%</span>
+
+                            </div>
+
+                            <div class="progress">
+
+                                <div class="bar math-bar">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="course">
+
+                            <div class="course-info">
+
+                                <span>Design Thinking</span>
+
+                                <span>90%</span>
+
+                            </div>
+
+                            <div class="progress">
+
+                                <div class="bar design-bar">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel" id="assignments">
+
+                        <h2>Recent Assignments</h2>
+
+                        <div class="assignment">
+
+                            <h3>Python Programming</h3>
+
+                            <p>Complete functions practice</p>
+
+                            <p>Due Date: 29 October</p>
+
+                        </div>
+
+                        <div class="assignment">
+
+                            <h3>HTML &amp; CSS</h3>
+
+                            <p>Create a personal website</p>
+
+                            <p>Due Date: 20 October</p>
+
+                        </div>
+
+                        <div class="assignment">
+
+                            <h3>Mathematics</h3>
+
+                            <p>
+                                Complete differentiation
+                                exercises
+                            </p>
+
+                            <p>Due Date: 18 October</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <div class="panel" id="schedule">
+
+                        <h2>Today's Schedule</h2>
+
+                        <div class="schedule-item">
+
+                            <div>
+
+                                <strong>Python</strong>
+
+                                <p>Programming Class</p>
+
+                            </div>
+
+                            <span>09:00 AM</span>
+
+                        </div>
+
+                        <div class="schedule-item">
+
+                            <div>
+
+                                <strong>Mathematics</strong>
+
+                                <p>Lecture</p>
+
+                            </div>
+
+                            <span>10:00 AM</span>
+
+                        </div>
+
+                        <div class="schedule-item">
+
+                            <div>
+
+                                <strong>
+                                    Design Thinking
+                                </strong>
+
+                                <p>Project Session</p>
+
+                            </div>
+
+                            <span>12:00 PM</span>
+
+                        </div>
+
+                        <div class="schedule-item">
+
+                            <div>
+
+                                <strong>
+                                    HTML &amp; CSS
+                                </strong>
+
+                                <p>Practical Session</p>
+
+                            </div>
+
+                            <span>02:00 PM</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>Study Reminder</h2>
+
+                        <div class="assignment">
+
+                            <h3>💡 Keep Learning!</h3>
+
+                            <p>
+                                Practice coding every day
+                                and improve your skills.
+                            </p>
+
+                        </div>
+
+                        <div class="assignment">
+
+                            <h3>🎯 Weekly Goal</h3>
+
+                            <p>
+                                Complete your assignments
+                                and revise your subjects.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <footer id="footer">
+
+                &copy; 2026 EduTrack | Student Dashboard
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <section class="login-screen" id="login-screen">
+
+        <form class="login-card"
+              action="#student-dashboard"
+              method="get">
+
+            <h2>EduTrack.</h2>
+
+            <h1>Student Login</h1>
+
+            <p>
+                Welcome back! Sign in to access
+                your dashboard.
+            </p>
+
+
+            <label for="username">
+                Username
+            </label>
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter password"
+                autocomplete="current-password"
+                required
+            >
+
+            
+            <button type="submit">
+                Login
+            </button>
+
+            <p class="hint">
+
+                <strong>Demo Student Accounts</strong>
+
+            </p>
+
+            <p class="hint">
+                Student 1: student / student123
+            </p>
+
+            <p class="hint">
+                Student 2: student2 / student456
+            </p>
+
+        </form>
+
+    </section>
+
+</body>
+
+</html>
